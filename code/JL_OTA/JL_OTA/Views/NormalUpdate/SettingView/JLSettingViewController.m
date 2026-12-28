@@ -17,6 +17,7 @@
 #import "BroadcastMainViewController.h"
 #import "JLMainViewController.h"
 #import "AboutViewController.h"
+#import "JLWindowHelper.h"
 
 @interface JLSettingViewController ()<UITableViewDelegate,UITableViewDataSource>
 
@@ -67,6 +68,7 @@
     _logLab.numberOfLines = 0;
     [self.view addSubview:_logLab];
     [_logLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(8);
         } else {
@@ -84,6 +86,7 @@
     [self.view addSubview:_sdkVersionBtn];
     
     [_sdkVersionBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(0);
         } else {
@@ -119,7 +122,7 @@
     }];
     
     _testNumberView = [TestNumberView new];
-    UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+    UIWindow *windows = [JLWindowHelper currentWindow];
     [windows addSubview:_testNumberView];
     _testNumberView.hidden = YES;
     [_testNumberView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -175,6 +178,7 @@
             cell.switchBtn.hidden = NO;
             [cell.switchBtn setOn:[ToolsHelper isSupportPair]];
             cell.saveKey = @"SupportPair";
+            cell.weakVc = self;
         }break;
         case 1:{
             if (indexPath.row == 0){
@@ -272,15 +276,15 @@
     
     if(_touchTime > 10){
         [[JLBleHandler share] handleDisconnect];
-        AppDelegate *delegate = [[UIApplication sharedApplication] delegate];
         if(type == 0){
             [JLHUD showText:@"Add auto test model" onView:self.view delay:2];
             [ToolsHelper setAutoTestOta:YES];
             [ToolsHelper setConnectBySDK:false];
             UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Tips" message:@"Add auto test model" preferredStyle:UIAlertControllerStyleAlert];
             UIAlertAction *cancel = [UIAlertAction actionWithTitle:@"Confirm" style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
-                delegate.window.rootViewController = [JLAutoViewsController prepareViewControllers];
-                [delegate.window makeKeyAndVisible];
+                UIWindow *window = [JLWindowHelper currentWindow];
+                window.rootViewController = [JLAutoViewsController prepareViewControllers];
+                [window makeKeyAndVisible];
             }];
             [alert addAction:cancel];
             [self presentViewController:alert animated:true completion:nil];
@@ -290,15 +294,17 @@
                 [ToolsHelper setBroadcast:NO];
                 UIAlertAction *cancel = [UIAlertAction actionWithTitle:@"Confirm" style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
                     
-                    delegate.window.rootViewController = [JLMainViewController prepareViewControllers];
-                    [delegate.window makeKeyAndVisible];
+                    UIWindow *window = [JLWindowHelper currentWindow];
+                    window.rootViewController = [JLMainViewController prepareViewControllers];
+                    [window makeKeyAndVisible];
                 }];
                 [alert addAction:cancel];
             }else{
                 [ToolsHelper setBroadcast:YES];
                 UIAlertAction *cancel = [UIAlertAction actionWithTitle:@"Confirm" style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
-                    delegate.window.rootViewController = [BroadcastMainViewController prepareViewControllers];
-                    [delegate.window makeKeyAndVisible];
+                    UIWindow *window = [JLWindowHelper currentWindow];
+                    window.rootViewController = [BroadcastMainViewController prepareViewControllers];
+                    [window makeKeyAndVisible];
                 }];
                 [alert addAction:cancel];
             }

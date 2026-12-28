@@ -43,7 +43,9 @@
        [bgview addSubview:nextBtn];
        
        [bgview mas_makeConstraints:^(MASConstraintMaker *make) {
-           make.width.mas_equalTo([UIScreen mainScreen].bounds.size.width);
+           make.top.equalTo(self.contentView);
+           make.left.equalTo(self.contentView);
+           make.right.equalTo(self.contentView);
            make.height.mas_equalTo(48);
        }];
        

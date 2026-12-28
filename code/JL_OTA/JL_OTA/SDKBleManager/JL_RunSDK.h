@@ -7,6 +7,7 @@
 
 #import <Foundation/Foundation.h>
 #import <JL_BLEKit/JL_BLEKit.h>
+#import "JLWindowHelper.h"
 
 #define SMALL_V @"v"
 
@@ -16,7 +17,7 @@
 
 #define KEY_COMMIT_PROTOCOL  @"commit_protocol"
 
-#define kJL_HeightNavBar ([UIApplication sharedApplication].delegate.window.safeAreaInsets.top+44.0)
+#define kJL_HeightNavBar ([JLWindowHelper navBarHeight])
 
 
 NS_ASSUME_NONNULL_BEGIN

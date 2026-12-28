@@ -9,13 +9,13 @@
 #import "JL_RunSDK.h"
 #import "JLAutoViewsController.h"
 #import "ToolsHelper.h"
-#import "OpenShowView.h"
 #import "JLMainViewController.h"
 #import "BroadcastMainViewController.h"
 #import "StatementViewController.h"
 #import <Bugly/Bugly.h>
 #import <JLLogHelper/JLLogHelper.h>
 #import "WebViewController.h"
+#import "JLBleHandler.h"
 
 /*--- 多语言 ---*/
 #define kJL_GET         [JLLanguageManager systemLanguage]                              //获取系统语言
@@ -60,19 +60,24 @@
 
     
     [[AFNetworkReachabilityManager sharedManager] startMonitoring];
-    
-    [self setupUI];
-    
-    /*--- 开启动画 ---*/
-    [OpenShowView startOpenAnimation];
-    
+
+    /*--- 提前创建蓝牙处理器：注册设备认证 / 初始化结果监听，避免错过连接早期的通知 ---*/
+    [JLBleHandler share];
+
+    /*--- 窗口创建、根控制器选择与开屏动画已迁移至 SceneDelegate（iOS 27 UIScene 生命周期） ---*/
+
     return YES;
 }
 
 
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(nonnull NSDictionary<NSString *,id> *)options
 {
-    
+    // 过渡期保留：iOS 13+ Scene 生命周期下由 SceneDelegate 的 scene:openURLContexts: 处理
+    return [self handleOpenURL:url];
+}
+
+- (BOOL)handleOpenURL:(NSURL *)url
+{
     NSData *data = [NSData new];
     if (url.isFileURL){
         data = [NSData dataWithContentsOfURL:url];
@@ -120,8 +125,8 @@
     return YES;
 }
 
--(void)setupUI{
-    self.window =[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+-(void)setupRootViewController{
+    // 窗口由 SceneDelegate 创建并注入 self.window
     NSString *key = [JL_Tools getUserByKey:KEY_COMMIT_PROTOCOL];
     if ([key isEqualToString:kJL_AGRESS_PROTOCOL]) {
         [self initData];

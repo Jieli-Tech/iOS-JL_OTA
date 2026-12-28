@@ -7,6 +7,10 @@
 
 #import "JL_RunSDK.h"
 
+/*--- 定义在 JLBleHandler.m，这里用 extern 避免头文件循环引用 ---*/
+extern NSString *JL_BLE_DEVICE_INFO_START;
+extern NSString *JL_BLE_DEVICE_INFO_RESULT;
+
 @interface JL_RunSDK() <JL_ManagerMDelegate>
 
 @property (strong, nonatomic) NSString *selectedOtaFilePath;
@@ -107,8 +111,13 @@
  */
 - (void)getDeviceInfo:(GET_DEVICE_CALLBACK _Nonnull)callback {
     __weak typeof(self) weakSelf = self;
+    /*--- 设备初始化开始：由 JLBleHandler 起超时计时，cmdTargetFeature 无回调按初始化失败处理 ---*/
+    [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_DEVICE_INFO_START object:nil];
     /*--- 获取设备信息 ---*/
     [self.mBleEntityM.mCmdManager cmdTargetFeatureResult:^(JL_CMDStatus status, uint8_t sn, NSData * _Nullable data) {
+        /*--- 设备初始化结果（【设备名】OTA --> cmdTargetFeature 的回调） ---*/
+        [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_DEVICE_INFO_RESULT
+                                                            object:@(status == JL_CMDStatusSuccess)];
         if (status == JL_CMDStatusSuccess) {
             JL_OTAManager *otaManager = [self.mBleEntityM.mCmdManager mOTAManager];
             JLOtaSourcesExtendMode upSt = otaManager.otaSourceMode;

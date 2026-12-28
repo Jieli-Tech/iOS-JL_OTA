@@ -42,6 +42,7 @@
     [self.view addSubview:_textView];
     
     [self.textView mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(16);
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-16);

@@ -20,7 +20,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// TWS 引擎状态变更
 - (void)twsEngine:(JLTranslateTWSEngine *)engine stateChanged:(JLTranslateTWSMachineState)state;
 
-/// 请求进入 TWS 分离模式（调用方需要发送 0x8034 op=0x08）
+/// 请求进入 TWS 分离模式
 - (void)twsEngineDidRequestEnterSplitMode:(JLTranslateTWSEngine *)engine;
 
 /// 请求退出 TWS 分离模式
@@ -63,7 +63,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 重置
 - (void)reset;
 
-/// 更新 TWS 状态（收到 0x8034 op=0x08 通知时调用）
+/// 更新 TWS 状态
 /// - Parameters:
 ///   - isConnected: TWS 是否已连接
 ///   - roleInfos: 设备角色信息列表

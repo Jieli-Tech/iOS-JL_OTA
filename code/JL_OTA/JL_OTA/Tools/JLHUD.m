@@ -28,7 +28,7 @@ static NSInteger const kJLToastTag = 0x5A5A01;
     hud.backgroundColor = color ? [color colorWithAlphaComponent:0.8] : [[UIColor blackColor] colorWithAlphaComponent:0.8];
 
     UIActivityIndicatorView *indicator =
-        [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhiteLarge];
+        [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleLarge];
     indicator.color = actIndicatorColor ?: [UIColor whiteColor];
     indicator.center = CGPointMake(hudSize.width / 2.0, 32);
     indicator.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;

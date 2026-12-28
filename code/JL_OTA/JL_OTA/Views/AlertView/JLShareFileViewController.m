@@ -38,6 +38,7 @@
     [self.view addSubview:_firstLab];
     
     [_firstLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(24);
         } else {
@@ -86,6 +87,7 @@
         make.top.equalTo(_detailLab.mas_bottom).offset(10);
         make.left.equalTo(self.view.mas_left).offset(40);
         make.right.equalTo(self.view.mas_right).offset(-40);
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-60);
         } else {

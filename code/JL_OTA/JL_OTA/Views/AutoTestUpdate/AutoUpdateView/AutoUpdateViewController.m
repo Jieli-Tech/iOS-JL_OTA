@@ -17,6 +17,7 @@
 #import "LoopUpdateManager.h"
 #import "PopoverView.h"
 #import "JLBleHandler.h"
+#import "JLWindowHelper.h"
 
 
 @interface AutoUpdateViewController ()<UITableViewDelegate,UITableViewDataSource,JLBleManagerOtaDelegate>
@@ -78,6 +79,7 @@
     [self.view addSubview:_connectStatusLab];
     
     [_connectStatusLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
         } else {
@@ -95,6 +97,7 @@
     [self.view addSubview:_statusLab];
     
     [_statusLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
         } else {
@@ -144,6 +147,7 @@
         make.left.equalTo(self.view.mas_left).offset(16);
         make.right.equalTo(self.view.mas_right).offset(-16);
         make.height.offset(48);
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-90);
         } else {
@@ -240,7 +244,7 @@
     [_popView addObserver:self forKeyPath:@"selectIndex" options:NSKeyValueObservingOptionNew context:nil];
     
     _finishView = [[TipsFinishView alloc] init:JLTipsAuto];
-    UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+    UIWindow *windows = [JLWindowHelper currentWindow];
     [windows addSubview:_finishView];
     _finishView.hidden = YES;
     [_finishView mas_makeConstraints:^(MASConstraintMaker *make) {

@@ -15,6 +15,7 @@
 #import "TipsComputerView.h"
 #import "PopoverView.h"
 #import "ToolsHelper.h"
+#import "JLWindowHelper.h"
 
 
 
@@ -74,6 +75,7 @@
     [self.view addSubview:_connectStatusLab];
     
     [_connectStatusLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
         } else {
@@ -91,6 +93,7 @@
     [self.view addSubview:_statusLab];
     
     [_statusLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
         } else {
@@ -140,6 +143,7 @@
         make.left.equalTo(self.view.mas_left).offset(16);
         make.right.equalTo(self.view.mas_right).offset(-16);
         make.height.offset(48);
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-90);
         } else {
@@ -236,7 +240,7 @@
     [_popView addObserver:self forKeyPath:@"selectIndex" options:NSKeyValueObservingOptionNew context:nil];
     
     _finishView = [[TipsFinishView alloc] init:JLTipsNormal];
-    UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+    UIWindow *windows = [JLWindowHelper currentWindow];
     [windows addSubview:_finishView];
     _finishView.hidden = YES;
     [_finishView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -288,7 +292,13 @@
 }
 
 -(void)startUpdateAction{
-    
+
+    /*--- 初始化失败优先拦截：即使链路仍连接也不允许升级 ---*/
+    if ([[JLBleHandler share] handleBleInitFailed]) {
+        kJLLog(JLLOG_WARN, @"升级被阻止：设备初始化失败，请检查日志");
+        [self showInitFailedAlert];
+        return;
+    }
     if (![[JLBleHandler share] isConnected] ) {
         [JLHUD showText:kJL_TXT("connect_first") onView:self.view delay:1.0];
         return;
@@ -307,7 +317,8 @@
     if([name isEqualToString:kJL_BLE_M_ENTITY_CONNECTED]
        || [name isEqualToString:kFLT_BLE_CONNECTED]
        || [name isEqualToString:kFLT_BLE_DISCONNECTED]
-       || [name isEqualToString:kJL_BLE_M_ENTITY_DISCONNECTED]){
+       || [name isEqualToString:kJL_BLE_M_ENTITY_DISCONNECTED]
+       || [name isEqualToString:JL_BLE_LINK_STATE_CHANGE]){
         [self checkDeviceConnected];
     }
     if([name isEqualToString:@"REFRESH_FILE"]){
@@ -352,10 +363,17 @@
 }
 
 - (BOOL)checkDeviceConnected {
-    
+
     self.deviceTypeLab1.text = [JLBleHandler deviceType];
-    if ([JLBleHandler share].isConnected) {   
+    if ([[JLBleHandler share] handleBleInitFailed]) {
+        /*--- 链路已连上但设备认证/初始化未通过（含 cmdTargetFeature 无回调），保持提示直到下次连接成功 ---*/
+        [self.updateBtn setBackgroundColor:[UIColor colorFromHexString:@"#D7DADD"]];
+        self.statusLab.text = kJL_TXT("device_init_failed");
+        self.statusLab.textColor = [UIColor colorFromHexString:@"#FF3B30"];
+        self.deviceTypeLab1.text = @"";
+    } else if ([JLBleHandler share].isConnected) {
         self.statusLab.text = kJL_TXT("device_connected");
+        self.statusLab.textColor = [UIColor colorFromHexString:@"#398BFF"];
         if(self.selectedPath){
             [self.updateBtn setBackgroundColor:[UIColor colorFromHexString:@"#398BFF"]];
             return YES;
@@ -365,12 +383,24 @@
     } else {
         [self.updateBtn setBackgroundColor:[UIColor colorFromHexString:@"#D7DADD"]];
         self.statusLab.text = kJL_TXT("not_connect");
+        self.statusLab.textColor = [UIColor colorFromHexString:@"#398BFF"];
         self.deviceTypeLab1.text = @"";
     }
-    
+
     [_ufwTable reloadData];
-    
+
     return NO;
+}
+
+/// 初始化失败提示：引导用户检查日志后再升级
+- (void)showInitFailedAlert {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:kJL_TXT("device_init_failed")
+                                                                   message:kJL_TXT("device_init_failed_tips")
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:kJL_TXT("ok_button")
+                                              style:UIAlertActionStyleDefault
+                                            handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 //MARK: - Handle with OTA callback

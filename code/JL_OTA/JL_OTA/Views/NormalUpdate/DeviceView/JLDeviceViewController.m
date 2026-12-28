@@ -17,6 +17,7 @@
 #import "AppDelegate.h"
 #import "PopoverView.h"
 #import "NSString+Size.h"
+#import "JLWindowHelper.h"
 
 
 
@@ -61,6 +62,7 @@
     self.nameFitterView.backgroundColor = [UIColor whiteColor];
     [self.view addSubview:self.nameFitterView];
     [self.nameFitterView mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
         } else {
@@ -120,7 +122,7 @@
     
     _deviceListActive = [UIActivityIndicatorView new];
     [self.view addSubview:_deviceListActive];
-    _deviceListActive.activityIndicatorViewStyle = UIActivityIndicatorViewStyleGray;
+    _deviceListActive.activityIndicatorViewStyle = UIActivityIndicatorViewStyleMedium;
     [_deviceListActive startAnimating];
     [_deviceListActive mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(self.nameFitterView.mas_bottom).offset(10);
@@ -141,6 +143,7 @@
         make.top.equalTo(_deviceListLab.mas_bottom).offset(10);
         make.left.equalTo(self.view.mas_left);
         make.right.equalTo(self.view.mas_right);
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(0);
         } else {
@@ -163,7 +166,7 @@
     self.showAnimation = NO;
     
     _fitView = [[FittingView alloc] initWithFrame:CGRectZero];
-    UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+    UIWindow *windows = [JLWindowHelper currentWindow];
     [windows addSubview:_fitView];
     [_fitView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(windows.mas_top).offset(0);
@@ -182,7 +185,7 @@
 }
 
 -(void)addToWindows{
-    UIWindow *window = [[UIApplication sharedApplication] windows].firstObject;
+    UIWindow *window = [JLWindowHelper currentWindow];
     self.popViewBg = [UIView new];
     self.popViewBg.backgroundColor = [UIColor clearColor];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapToDismissPop)];
@@ -266,9 +269,9 @@
         NSInteger selectIndex = [[change objectForKey:NSKeyValueChangeNewKey] intValue];
         switch (selectIndex) {
             case 0:{
-                AppDelegate *delegate = [[UIApplication sharedApplication] delegate];
-                delegate.window.rootViewController = [BroadcastMainViewController prepareViewControllers];
-                [delegate.window makeKeyAndVisible];
+                UIWindow *window = [JLWindowHelper currentWindow];
+                window.rootViewController = [BroadcastMainViewController prepareViewControllers];
+                [window makeKeyAndVisible];
             }break;
             case 1:{
                 [self tapToDismissPop];
@@ -379,6 +382,8 @@
                     }
                     JL_EntityM *newEntity = [[JL_EntityM alloc] init];
                     [newEntity setBlePeripheral:peripheral];
+                    /*--- mUUID 必须赋值，否则连接后配对数据会被 JLDelaySender 丢弃 ---*/
+                    newEntity.mUUID = peripheral.identifier.UUIDString;
                     newEntity.mEdr = @"GATT over EDR";
                     [self.btEnityList insertObject:newEntity atIndex:0];
                 }
@@ -496,6 +501,7 @@
         }
         
         [JLBleManager sharedInstance].isPaired = [ToolsHelper isSupportPair];
+        [[JLBleHandler share] handleResetBleInitFailed];   //新的连接周期，清除上一次的初始化失败标记
         kJLLog(JLLOG_DEBUG, @"蓝牙正在连接... ==> %@",item.name);
         [self startLoadingView:kJL_TXT("connecting") Delay:5.0];
         
@@ -519,6 +525,7 @@
         }
         
         [JL_RunSDK sharedInstance].mBleMultiple.BLE_PAIR_ENABLE = [ToolsHelper isSupportPair];
+        [[JLBleHandler share] handleResetBleInitFailed];   //新的连接周期，清除上一次的初始化失败标记
         [self startLoadingView:kJL_TXT("connecting") Delay:5.0];
         
         [[JL_RunSDK sharedInstance].mBleMultiple connectEntity:selectedItem Result:^(JL_EntityM_Status status) {

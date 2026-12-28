@@ -7,8 +7,8 @@
 
 **杰理蓝牙 OTA 升级 SDK（iOS）- 专为杰理蓝牙设备提供 OTA 升级开发平台**
 
-![iOS](https://img.shields.io/badge/iOS-12.0+-blue.svg)
-![Xcode](https://img.shields.io/badge/Xcode-14.0+-orange.svg)
+![iOS](https://img.shields.io/badge/iOS-15.0+-blue.svg)
+![Xcode](https://img.shields.io/badge/Xcode-27.0+-orange.svg)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
 
 [中文](./README.md) · [English](./README_EN.md) · [文档中心](https://doc.zh-jieli.com/Apps/iOS/ota/zh-cn/master/index.html) · [SDK 版本历史](#八版本历史) · [报告问题](https://github.com/Jieli-Tech/iOS-JL_OTA/issues)
@@ -59,8 +59,8 @@
 
 | 类别 | 要求 | 说明 |
 |------|------|------|
-| **iOS 系统** | iOS 12.0+ | 支持 BLE 功能 |
-| **Xcode 版本** | 14.0+ | 建议使用最新版本 |
+| **iOS 系统** | iOS 15.0+ | 支持 BLE 功能 |
+| **Xcode 版本** | 27.0+ | 建议使用最新版本 |
 | **硬件要求** | 支持 RCSP 协议的固件 | AC695X、AC697X、AC695X 等 SDK |
 | **语言支持** | Objective-C / Swift | 提供完整的 API 支持 |
 
@@ -121,13 +121,14 @@ iOS-JL_OTA/
 │       ├── SDKBleManager/          #   JL_BLEKit 蓝牙连接实现
 │       └── Views/                  #   UI 视图
 ├── libs/                           # 核心 SDK 库 (XCFramework 格式)
-│   ├── JL_OTALib.xcframework       #   OTA 升级业务库
-│   ├── JL_AdvParse.xcframework     #   广播包解析库
-│   ├── JL_HashPair.xcframework     #   设备认证库
-│   ├── JL_BLEKit.xcframework       #   蓝牙连接核心库（可选）
-│   └── JLLogHelper.xcframework     #   日志辅助库
+│   └── Release2.6.0/               #   最新版本 SDK 库
+│       ├── JL_OTALib.xcframework   #   OTA 升级业务库
+│       ├── JL_AdvParse.xcframework #   广播包解析库
+│       ├── JL_HashPair.xcframework #   设备认证库
+│       ├── JL_BLEKit.xcframework   #   蓝牙连接核心库（可选）
+│       └── JLLogHelper.xcframework #   日志辅助库
 └── doc/                            # 文档资源
-    └── Release_V2.5.0/             #   最新版本文档
+    └── Release_V2.6.0/             #   最新版本文档
 ```
 
 ### 4.1 关键目录说明
@@ -226,6 +227,7 @@ JLLogManager.logSomething("abcd")
 
 | 版本 | 发布日期 | 主要更新 |
 |------|----------|----------|
+| **v2.6.0** | 2026/11/12 | 1. 修复 CRC 校验状态跨会话残留导致的校验误判<br/>2. 新增 OTA 传输通道类型配置接口，适配 AC693x 等特殊场景<br/>3. 支持 HID 通道 OTA（更新 HID 升级下发命令参数类型）<br/>4. 新增 GATT Over BR/EDR 连接方式切换接口（JLConnectWaySwitcher）<br/>5. 修复广播解析、设备模型类别方法缺少类型校验导致的潜在崩溃 |
 | **v2.5.0** | 2026/02/04 | 1. 增加 GATT Over BR/EDR 设备 OTA 升级支持<br/>2. 修复 OTA 回连超时问题 |
 | **v2.4.0** | 2025/10/13 | 1. OTA 超时处理的逻辑优化<br/>2. 增加重复序列号的容错处理<br/>3. 增加特殊空间复用的升级支持<br/>4. 增加单备份 SDK 内部自动回连接口 |
 | **v2.3.1** | 2024/12/12 | 1. 分离日志打印库为独立运行模块<br/>2. 增加所有命令的超时检测<br/>3. 增加 OTA 升级的错误回调<br/>4. 增加 OTA 对象的对象管理容错 |
@@ -236,6 +238,7 @@ JLLogManager.logSomething("abcd")
 
 | 版本 | 发布日期 | 主要更新 |
 |------|----------|----------|
+| **v3.5.3** | 2026/11/12 | 1. 适配新 SDK 2.6.0<br/>2. 适配 iOS 27 / Xcode 27：新增 SceneDelegate 与 JLWindowHelper（多场景取窗口），最低支持版本提升至 iOS 15.0<br/>3. 移除 DFUnits 依赖，改用自研 JLHUD / JLFileTool / JLLanguageManager 工具类<br/>4. 新增系统已连接设备兼容：按 AE00 服务号检索系统已连设备并固定置顶展示（JLBleManager / JLBleAssistManager / SDKBleHelper）<br/>5. 优化蓝牙扫描日志：广播包、收发数据统一按十六进制字符串完整打印<br/>6. 新增 release.sh / release_pipeline.py 自动发布流程（生成 Release/Code、Release/Libs、Release/Docs，支持 --github-beta）<br/>7. 修复 GATT Over EDR 服务 UUID 输入页布局问题并补充默认 UUID<br/>8. 修复设置页面在小屏机型上无法滑动的问题 |
 | **v3.5.2** | 2026/02/04 | 修复已知问题；使用新的 SDK v2.5.0 |
 | **v3.5.1** | 2025/10/13 | 修复已知问题；使用新的 SDK v2.4.0 |
 | **v3.5.0** | 2024/12/13 | 适配新 SDK 2.3.1 |

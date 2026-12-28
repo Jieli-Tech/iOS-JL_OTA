@@ -14,14 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class JL_ManagerM;
 @class JLAIChatManager;
 @class JLAIChatConfig;
-
-/// AI 对话模式
-typedef NS_ENUM(UInt8, JLAIChatMode) {
-    /// 单轮对话
-    JLAIChatModeSingle         = 0,
-    /// 连续对话
-    JLAIChatModeContinuous     = 1,
-};
+@class JLAIChatStatus;
 
 /// AI 对话状态
 typedef NS_ENUM(UInt8, JLAIChatState) {
@@ -35,11 +28,25 @@ typedef NS_ENUM(UInt8, JLAIChatState) {
     JLAIChatStateProcessing    = 3,
     /// 正在上传（大文件，例如图片）
     JLAIChatStateUploading     = 4,
-    /// 正在播报（接收语音播报数据）
+    /// 正在播报（音频播放触发）
     JLAIChatStatePlaying       = 5,
     /// 正在拍照
     JLAIChatStateCapturing     = 6,
 };
+
+/// AI 对话状态（状态通报 / 状态查询结果）
+@interface JLAIChatStatus : NSObject
+
+/// 会话 ID（用于区分不同会话，判断被取消或打断的应答）
+@property (nonatomic, assign) uint8_t sessionId;
+
+/// 当前状态
+@property (nonatomic, assign) JLAIChatState state;
+
+/// 构造状态对象
++ (JLAIChatStatus *)statusWithSessionId:(uint8_t)sessionId state:(JLAIChatState)state;
+
+@end
 
 /// AI 对话退出原因
 typedef NS_ENUM(UInt8, JLAIChatExitReason) {
@@ -57,6 +64,8 @@ typedef NS_ENUM(UInt8, JLAIChatExitReason) {
     JLAIChatExitReasonAuth       = 0x05,
     /// 云服务错误
     JLAIChatExitReasonCloud      = 0x06,
+    /// 会话 ID 不匹配
+    JLAIChatExitReasonSessionMismatch = 0x07,
 };
 
 /// 传输操作行为
@@ -65,6 +74,8 @@ typedef NS_ENUM(UInt8, JLAIChatAction) {
     JLAIChatActionTransferData = 1,
     /// 传输大文件
     JLAIChatActionTransferFile = 2,
+    /// 云端处理（耗时云端流程：语义理解/图片理解；通知设备取消看门狗）
+    JLAIChatActionCloudProcessing = 3,
 };
 
 /// AI 对话代理回调
@@ -72,10 +83,10 @@ typedef NS_ENUM(UInt8, JLAIChatAction) {
 
 /// 设备请求进入 AI 对话模式（收到后须调用 replyEnterMode 回复）
 /// @param mgr 管理器
-/// @param mode 设备请求的对话模式
+/// @param sessionId 设备分配的会话 ID
 /// @param config 设备请求的对话配置
 - (void)aiChatManager:(JLAIChatManager *)mgr
-didRequestEnterWithMode:(JLAIChatMode)mode
+didRequestEnterWithSessionId:(uint8_t)sessionId
                config:(JLAIChatConfig *)config;
 
 /// 设备请求退出 AI 对话模式（收到后须调用 replyExitMode 回复）
@@ -86,15 +97,13 @@ didRequestEnterWithMode:(JLAIChatMode)mode
 
 /// 对话状态变化通报
 /// @param mgr 管理器
-/// @param state 当前状态
-/// @param mode 当前对话模式
+/// @param status 会话状态
 - (void)aiChatManager:(JLAIChatManager *)mgr
-      didChangeState:(JLAIChatState)state
-                mode:(JLAIChatMode)mode;
+       didChangeState:(JLAIChatStatus *)status;
 
 @end
 
-/// AI 对话管理器（对话模式进入/退出协商、状态通报、传输操作通知）
+/// AI 对话管理器（进入/退出协商、状态通报、传输操作通知）
 @interface JLAIChatManager : NSObject
 
 /// 代理
@@ -103,20 +112,32 @@ didRequestEnterWithMode:(JLAIChatMode)mode
 /// 当前缓存的状态
 @property (nonatomic, assign, readonly) JLAIChatState currentState;
 
-/// 当前缓存的对话模式
-@property (nonatomic, assign, readonly) JLAIChatMode currentMode;
+/// 当前会话 ID
+@property (nonatomic, assign, readonly) uint8_t currentSessionId;
 
-/// 协商生效的对话配置（进入模式后更新）
+/// 协商生效的对话配置（进入对话后更新）
 @property (nonatomic, strong, readonly, nullable) JLAIChatConfig *effectiveConfig;
 
 /// 复位本地状态（断开连接时调用）
 - (void)resetState;
 
+/// SDK 主动进入 AI 对话模式
+/// @param manager 设备对象
+/// @param sessionId 会话 ID
+/// @param timeout 超时（秒）
+/// @param config 对话配置
+/// @param result 回调
+- (void)chatEnter:(JL_ManagerM *)manager
+        sessionId:(uint8_t)sessionId
+          timeout:(uint16_t)timeout
+           config:(nullable JLAIChatConfig *)config
+           result:(nullable JL_CMD_RESPOND)result;
+
 /// 查询设备当前对话状态
 /// @param manager 设备对象
-/// @param result 回调（成功时携带当前模式与状态）
+/// @param result 回调（成功时携带当前会话状态）
 - (void)chatGetState:(JL_ManagerM *)manager
-              result:(void(^)(JL_CMDStatus status, JLAIChatMode mode, JLAIChatState state))result;
+              result:(void(^)(JL_CMDStatus status, JLAIChatStatus * _Nullable chatStatus))result;
 
 /// 主动退出 AI 对话模式
 /// @param manager 设备对象
@@ -124,7 +145,7 @@ didRequestEnterWithMode:(JLAIChatMode)mode
 - (void)chatExit:(JL_ManagerM *)manager
           result:(nullable JL_CMD_RESPOND)result;
 
-/// 回复设备进入对话模式的请求（在 didRequestEnterWithMode:config: 后调用）
+/// 回复设备进入对话模式的请求（在 didRequestEnterWithSessionId:config: 后调用）
 /// @param manager 设备对象
 /// @param accept 是否接受
 /// @param cfg 接受时回传的对话配置
@@ -140,8 +161,8 @@ didRequestEnterWithMode:(JLAIChatMode)mode
 - (void)replyExitMode:(JL_ManagerM *)manager
                result:(nullable JL_CMD_RESPOND)result;
 
-/// 通知操作状态（包裹大数据/大文件传输的起止，须成对调用）
-/// @param action 传输行为
+/// 通知操作状态（包裹大数据/大文件/图片理解的起止，须成对调用）
+/// @param action 操作行为
 /// @param start YES 开始 / NO 结束
 /// @param manager 设备对象
 /// @param result 回调

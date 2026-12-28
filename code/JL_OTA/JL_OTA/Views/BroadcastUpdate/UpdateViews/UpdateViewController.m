@@ -11,6 +11,7 @@
 #import "BroadcastBleManager.h"
 #import "UfwSelectView.h"
 #import "UpdateStatusView.h"
+#import "JLWindowHelper.h"
 
 
 
@@ -96,7 +97,7 @@
         make.bottom.equalTo(_updateBtn.mas_top).offset(-35);
     }];
     
-    UIWindow *window = [[UIApplication sharedApplication] windows].firstObject;
+    UIWindow *window = [JLWindowHelper currentWindow];
     _ufwView = [[UfwSelectView alloc] init];
     _ufwView.delegate = self;
     [window addSubview:_ufwView];

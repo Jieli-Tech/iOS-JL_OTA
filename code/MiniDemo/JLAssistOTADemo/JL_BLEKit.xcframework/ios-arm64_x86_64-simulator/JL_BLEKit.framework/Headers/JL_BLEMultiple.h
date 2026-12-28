@@ -43,6 +43,10 @@ extern NSString *kJL_BLE_M_ANCS_UPDATE;         //设备ANCS权限变更
 @property (assign, nonatomic) BOOL                 allowEmptyBleName; //是否允许设备名为空，默认NO（不允许）
 /// hash 适配配置，默认是需要 Hash 的
 @property (assign, nonatomic) BOOL                 emableHash;
+/// 是否在连接时携带 CTKD 的 Transport Bridging 连接参数（CBConnectPeripheralOptionEnableTransportBridgingKey）
+/// 默认 YES，用于支持 CTKD 协议的设备做一键桥接（Transport Bridging）连接；
+/// 若设备/固件不支持该连接参数（表现为连接失败或无响应），可置为 NO 以关闭该参数。
+@property (assign, nonatomic) BOOL                 enableTransportBridging;
 
 @property (strong, nonatomic) NSMutableArray<JL_EntityM *> *blePeripheralArr;   //发现的设备
 @property (strong, nonatomic) NSArray<CBPeripheral *> *bleAttDevices;      //ATT发现的设备
@@ -87,6 +91,10 @@ extern NSString *kJL_BLE_M_ANCS_UPDATE;         //设备ANCS权限变更
  停止搜索
  */
 -(void)scanStop;
+
+/// 主动刷新系统当前已连接的 BLE/GATT Over BR/EDR 设备列表（不依赖扫描与连接事件）
+/// 结果通过 bleAttDevices 的 KVO 通知
+-(void)refreshSystemAttDevices;
 
 
 /// 蓝牙中心管理器

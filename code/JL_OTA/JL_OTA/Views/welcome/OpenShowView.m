@@ -8,6 +8,7 @@
 
 #import "OpenShowView.h"
 #import "JL_RunSDK.h"
+#import "JLWindowHelper.h"
 
 @interface OpenShowView()
 
@@ -44,7 +45,11 @@ static UILabel      *centerLabel = nil;
 }
 
 +(void)startOpenAnimation{
-    UIWindow *win = [UIApplication sharedApplication].windows.firstObject;
+    UIWindow *win = [JLWindowHelper currentWindow];
+    if (win == nil) {
+        kJLLog(JLLOG_ERROR, @"OpenShowView: current window is nil, skip animation");
+        return;
+    }
     
     openView = [[OpenShowView alloc] initWithFrame:win.bounds];
     UIImageView *bgImageView = [[UIImageView alloc] initWithFrame:openView.bounds];

@@ -10,11 +10,11 @@
 		</data>
 		<key>Headers/JLLogManager.h</key>
 		<data>
-		Be4QtnAF0IDSmlMZquwyK7LLd8w=
+		BrnSAD7doOIt6sKJ4oNJNpe+naM=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		QReDchpMvFb+4jjbk0IOTOm40AU=
+		LfVNmQ7jZbbZ/sqPlLP1DRFxAoY=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -29,10 +29,6 @@
 	<dict>
 		<key>Headers/JLLogHelper.h</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			TahP/o16a5TgPGLNFs/QhND95FU=
-			</data>
 			<key>hash2</key>
 			<data>
 			nD5WuwBhpaoCwOGeWB5OusXVP21nYy+/Hcn6nPideIk=
@@ -40,21 +36,13 @@
 		</dict>
 		<key>Headers/JLLogManager.h</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			Be4QtnAF0IDSmlMZquwyK7LLd8w=
-			</data>
 			<key>hash2</key>
 			<data>
-			vOgQgQVptNwQdUKpCW2EBNruc0PL6BnkSjxVpptJsf0=
+			xRXjHa6gbZ4bGMvneyQLOvhuKnzb5y5w/sG2ilftKz4=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			YwPsApnJXdp+uskVahraY2UK/Jk=
-			</data>
 			<key>hash2</key>
 			<data>
 			ViwpXSuoKoiEUwMpetyre+mlEz0+JE8UURyNSgBuylM=
@@ -62,10 +50,6 @@
 		</dict>
 		<key>PrivacyInfo.xcprivacy</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			ThwIGa4z1VNRIN6Gp4Ac8tIgvAk=
-			</data>
 			<key>hash2</key>
 			<data>
 			FiyglQKXEwJ9zfy9GDSopTTlVUHn85pk7JAKKd2aNj0=

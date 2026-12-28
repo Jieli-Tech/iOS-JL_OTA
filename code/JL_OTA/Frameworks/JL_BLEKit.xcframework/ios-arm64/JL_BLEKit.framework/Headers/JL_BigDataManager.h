@@ -75,6 +75,8 @@ typedef void(^JL_BIGDATA_RT)(JL_BigData *bigData);
 @property(nonatomic,strong)NSData           *mData;
 /// 设备描述信息 (当 mType=9 时有值)
 @property(nonatomic,strong,nullable)JL_BigDataDeviceDesc *deviceDesc;
+/// 本次发送完成回调（成功/失败/超时后触发）
+@property(nonatomic,copy,nullable)void (^sendCompletion)(JL_BigDataStatus status);
 @end
 
 NS_ASSUME_NONNULL_END

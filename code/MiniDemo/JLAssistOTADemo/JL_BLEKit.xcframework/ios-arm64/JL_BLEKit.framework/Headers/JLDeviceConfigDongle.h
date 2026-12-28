@@ -10,7 +10,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Auracast
+/// Dongle设备配置
+/// 统一功能对照表扩展能力（芯片信息、大数据传输等）可通过基类 `ltvModel` 获取
 @interface JLDeviceConfigDongle : JLDeviceConfigBasic
 /// 是否支持Auracast
 @property (nonatomic, assign, readonly) BOOL isSupportAuracast;

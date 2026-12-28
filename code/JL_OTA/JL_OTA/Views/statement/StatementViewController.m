@@ -68,6 +68,7 @@
         make.left.equalTo(contentView.mas_left).offset(16);
         make.right.equalTo(contentView.mas_right).offset(-16);
         make.height.offset(44);
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(contentView.mas_safeAreaLayoutGuideBottom).offset(-67);
         } else {

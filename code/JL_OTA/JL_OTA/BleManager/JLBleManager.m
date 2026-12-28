@@ -10,10 +10,15 @@
 #import "SingleDataSender.h"
 #import "ToolsHelper.h"
 
+/*--- 定义在 JLBleHandler.m，这里用 extern 避免头文件循环引用 ---*/
+extern NSString *JL_BLE_DEVICE_INFO_START;
+extern NSString *JL_BLE_DEVICE_INFO_RESULT;
+
 #define SENDBYSINGLE  0 //1：通过信号检测发送 0：通过直接塞数据发送
 
 NSString *kFLT_BLE_FOUND        = @"FLT_BLE_FOUND";            //发现设备
 NSString *kFLT_BLE_PAIRED       = @"FLT_BLE_PAIRED";           //BLE已配对
+NSString *kFLT_BLE_PAIR_FAIL    = @"FLT_BLE_PAIR_FAIL";        //BLE配对/设备认证失败
 NSString *kFLT_BLE_CONNECTED    = @"FLT_BLE_CONNECTED";        //BLE已连接
 NSString *kFLT_BLE_DISCONNECTED = @"FLT_BLE_DISCONNECTED";     //BLE断开连接
 
@@ -93,6 +98,62 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
 
 #pragma mark - 扫描设备相关
 
+#pragma mark 系统已连接设备兼容
+/**
+ *  将系统当前已连接（服务号 AE00）的设备合并进设备列表并置顶。
+ *
+ *  背景：用户在系统设置里连上的杰理设备，可能已停止广播或广播很慢，
+ *  用 retrieveConnectedPeripheralsWithServices: 可直接拿到（系统级连接）。
+ *
+ *  - 每次向“发现设备”数组上抛前调用，保证这类设备稳定出现在列表首位；
+ *  - 若系统连接已断开，则把之前由本方法加入的条目从列表移除。
+ */
+- (void)syncSystemConnectedPeripherals {
+    if (!_bleManager || _bleManager.state != CBManagerStatePoweredOn) return;
+
+    NSArray<CBPeripheral *> *connectedList = [_bleManager retrieveConnectedPeripheralsWithServices:@[[CBUUID UUIDWithString:FLT_BLE_SERVICE]]];
+    NSMutableSet<NSString *> *connectedUUIDs = [NSMutableSet set];
+    for (CBPeripheral *pl in connectedList) {
+        if (pl.identifier) [connectedUUIDs addObject:pl.identifier.UUIDString];
+    }
+
+    /*--- 清理：已不在系统连接中的“系统已连”旧条目（正在使用的 currentEntity 保留） ---*/
+    NSMutableArray *toRemove = [NSMutableArray array];
+    for (JLBleEntity *entity in _blePeripheralArr) {
+        NSString *uuid = entity.mPeripheral.identifier.UUIDString;
+        if (entity.isSystemConnected
+            && entity != self.currentEntity
+            && (uuid == nil || ![connectedUUIDs containsObject:uuid])) {
+            [toRemove addObject:entity];
+        }
+    }
+    [_blePeripheralArr removeObjectsInArray:toRemove];
+
+    /*--- 置顶：倒序逐个插 0，保持系统返回顺序，且始终位于数组最前 ---*/
+    for (CBPeripheral *pl in [connectedList reverseObjectEnumerator]) {
+        JLBleEntity *existEntity = nil;
+        for (JLBleEntity *entity in _blePeripheralArr) {
+            if ([entity.mPeripheral.identifier.UUIDString isEqualToString:pl.identifier.UUIDString]) {
+                existEntity = entity;
+                break;
+            }
+        }
+        if (existEntity) {
+            [_blePeripheralArr removeObject:existEntity];
+        }
+        JLBleEntity *entity = existEntity;
+        if (!entity) {
+            entity = [JLBleEntity new];
+            entity.mName = pl.name ?: @"Unknow";
+            entity.mPeripheral = pl;
+        }
+        entity.isSystemConnected = YES;
+        /*--- RSSI 置 0：真实广播 RSSI 均为负值，0 可保证上层按信号降序排序时固定排最前 ---*/
+        entity.mRSSI = @(0);
+        [_blePeripheralArr insertObject:entity atIndex:0];
+    }
+}
+
 #pragma mark 开始扫描
 - (void)startScanBLE {
     kJLLog(JLLOG_DEBUG, @"BLE ---> startScanBLE.");
@@ -101,12 +162,21 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
         if (_bleManager.state == CBManagerStatePoweredOn) {
             [self scanGattOverEdr];
             [_bleManager scanForPeripheralsWithServices:nil options:nil];
+            /*--- 系统已连接设备兼容：合并后立即上抛一次，设备不广播也能出现在列表首位 ---*/
+            [self syncSystemConnectedPeripherals];
+            if (_blePeripheralArr.count > 0) {
+                [[NSNotificationCenter defaultCenter] postNotificationName:kFLT_BLE_FOUND object:_blePeripheralArr userInfo:nil];
+            }
         } else {
             __weak typeof(self) weakSelf = self;
             dispatch_after(0.5, dispatch_get_main_queue(), ^{
                 if (weakSelf.bleManager.state == CBManagerStatePoweredOn) {
                     [self scanGattOverEdr];
                     [weakSelf.bleManager scanForPeripheralsWithServices:nil options:nil];
+                    [self syncSystemConnectedPeripherals];
+                    if (self->_blePeripheralArr.count > 0) {
+                        [[NSNotificationCenter defaultCenter] postNotificationName:kFLT_BLE_FOUND object:self->_blePeripheralArr userInfo:nil];
+                    }
                 }
             });
         }
@@ -121,6 +191,7 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
             for (NSString *uuidStr in uuidStrs) {
                 [cbuuidArray addObject:[CBUUID UUIDWithString:uuidStr]];
             }
+            // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
             if (@available(iOS 13.0, *)) {
                 NSDictionary *matchingOptions = @{CBConnectionEventMatchingOptionServiceUUIDs: cbuuidArray};
                 [_bleManager registerForConnectionEventsWithOptions:matchingOptions];
@@ -129,6 +200,7 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
             }
         }
     }else{
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 13.0, *)) {
             [_bleManager registerForConnectionEventsWithOptions:nil];
         } else {
@@ -261,7 +333,7 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
     NSDictionary *info = [JLAdvParse bluetoothAdvParse:self.pairKey AdvData:advertisementData];
     if (ble_name.length == 0) return;
     
-    kJLLog(JLLOG_COMPLETE, @"发现 ----> NAME:%@ RSSI:%@ AD:%@", ble_name,RSSI,ble_AD);
+    kJLLog(JLLOG_COMPLETE, @"发现 ----> NAME:%@ RSSI:%@ AD:%@", ble_name,RSSI,[ble_AD beHexStr]);
     
     NSString *key = [[FittingView getFitterKey] uppercaseString];
     if ([key isEqualToString:@""]) {
@@ -269,12 +341,14 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
     }else{
         if ([[ble_name uppercaseString] rangeOfString:key].location == NSNotFound) {
             //
-            kJLLog(JLLOG_DEBUG, @"过滤 ----> NAME:%@ RSSI:%@ AD:%@", ble_name,RSSI,ble_AD);
+            kJLLog(JLLOG_DEBUG, @"过滤 ----> NAME:%@ RSSI:%@ AD:%@", ble_name,RSSI,[ble_AD beHexStr]);
         }else{
             [self addPeripheral:peripheral RSSI:RSSI Name:ble_name Info:info];
         }
     }
 
+    /*--- 系统已连接设备兼容：上抛前同步，保证系统已连设备稳定在列表首位 ---*/
+    [self syncSystemConnectedPeripherals];
     [[NSNotificationCenter defaultCenter] postNotificationName:kFLT_BLE_FOUND object:_blePeripheralArr userInfo:nil];
     
     // ota升级过程，回连使用
@@ -417,6 +491,8 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
                         weakSelf.pairStatus = YES;
                     }else{
                         kJLLog(JLLOG_DEBUG, @"JL_Assist Err: bluetooth pairing fail.");
+                        /*--- 链路已连上但设备认证未通过，通知上层标记初始化失败 ---*/
+                        [[NSNotificationCenter defaultCenter] postNotificationName:kFLT_BLE_PAIR_FAIL object:peripheral];
                         [weakSelf.bleManager cancelPeripheralConnection:peripheral];
                     }
                 }];
@@ -464,6 +540,8 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
  *  获取已连接的蓝牙设备信息，这里如果上次设备升级没有成功，会要求执行otaFuncWithFilePath:强制升级
  */
 - (void)getDeviceInfo:(GET_DEVICE_CALLBACK _Nonnull)callback {
+    /*--- 设备初始化开始：由 JLBleHandler 起超时计时，cmdTargetFeature 无回调按初始化失败处理 ---*/
+    [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_DEVICE_INFO_START object:nil];
     /*--- 获取设备信息 ---*/
     _getCallback = callback;
     [_otaManager cmdTargetFeature];
@@ -531,7 +609,9 @@ NSString *FLT_BLE_RCSP_R  = @"AE02"; //命令“读”通道
 }
 
 -(void)otaFeatureResult:(JL_OTAManager *)manager{
-    
+
+    /*--- 设备初始化结果：cmdTargetFeature 有回调即视为初始化成功 ---*/
+    [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_DEVICE_INFO_RESULT object:@(YES)];
     kJLLog(JLLOG_DEBUG, @"getDeviceInfo:%d",__LINE__);
     if (manager.otaStatus == JL_OtaStatusForce) {
         if (manager.isSupportReuseSpaceOTA) {

@@ -31,6 +31,10 @@
 "dev_connected" = "Connected";
 "log_file_path" = "Print log location";
 "device_pair" = "Device certification";
+"device_pair_warning_on" = "Device certification verifies the identity between the app and the device.\n\nWhen enabled, the app performs a hash certification with the device on connection. Make sure the device firmware supports and enables the same certification; otherwise the certification will fail, initialization will not complete and the device cannot be upgraded.";
+"device_pair_warning_off" = "Device certification verifies the identity between the app and the device.\n\nWhen disabled, the app will not perform the hash certification. If the device firmware requires certification, initialization will fail and the device cannot be upgraded.";
+"device_init_failed" = "Initialization failed";
+"device_init_failed_tips" = "The device is connected over BLE, but initialization (device certification) failed, so the upgrade cannot start.\n\nReconnect the device and try again. If it still fails, check the log at Setting → Log file.";
 "use_sdk_connect" = "BLE connect by SDK";
 "auto_test_ota" = "Automated Test OTA";
 "test_number" = "Test times";

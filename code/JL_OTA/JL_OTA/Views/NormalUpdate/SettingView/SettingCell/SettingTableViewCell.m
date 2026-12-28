@@ -20,6 +20,11 @@
 }
 - (IBAction)switchChangeAction:(id)sender {
     BOOL bol = self.switchBtn.on;
+    if ([self.saveKey isEqualToString:@"SupportPair"]) {
+        /*--- 设备认证开关：改动前必须提示风险，设备端需同期支持 ---*/
+        [self confirmSupportPairChange:bol];
+        return;
+    }
     if ([self.saveKey isEqualToString:@"GattOverEdr"]) {
         if (bol) {
             NSArray *uuids = [ToolsHelper getGattServuceUUIDs];
@@ -62,6 +67,43 @@
     [super setSelected:selected animated:animated];
 
     // Configure the view for the selected state
+}
+
+#pragma mark - 设备认证开关确认
+
+/// 设备认证开关变更前弹窗告知风险：设备端固件必须同期支持对应认证方式，
+/// 否则连接后认证/初始化失败，设备将无法升级。
+- (void)confirmSupportPairChange:(BOOL)on {
+    NSString *message = on ? kJL_TXT("device_pair_warning_on") : kJL_TXT("device_pair_warning_off");
+    UIViewController *host = self.weakVc;
+    if (host == nil) {
+        /*--- 无宿主页面时保持原行为，避免开关失效 ---*/
+        [[NSUserDefaults standardUserDefaults] setObject:[NSNumber numberWithBool:on] forKey:self.saveKey];
+        [[NSNotificationCenter defaultCenter] postNotificationName:@"CHANGE_SWITCH_CELL" object:self.saveKey];
+        return;
+    }
+
+    /*--- 先回滚开关，用户确认后再生效 ---*/
+    BOOL original = !on;
+    self.switchBtn.on = original;
+
+    __weak typeof(self) weakSelf = self;
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:kJL_TXT("device_pair")
+                                                                   message:message
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:kJL_TXT("cancel")
+                                              style:UIAlertActionStyleCancel
+                                            handler:^(UIAlertAction * _Nonnull action) {
+        weakSelf.switchBtn.on = original;
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:kJL_TXT("confirm")
+                                              style:UIAlertActionStyleDefault
+                                            handler:^(UIAlertAction * _Nonnull action) {
+        weakSelf.switchBtn.on = on;
+        [[NSUserDefaults standardUserDefaults] setObject:[NSNumber numberWithBool:on] forKey:weakSelf.saveKey];
+        [[NSNotificationCenter defaultCenter] postNotificationName:@"CHANGE_SWITCH_CELL" object:weakSelf.saveKey];
+    }]];
+    [host presentViewController:alert animated:YES completion:nil];
 }
 
 @end

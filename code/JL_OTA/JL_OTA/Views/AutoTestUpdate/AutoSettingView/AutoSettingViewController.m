@@ -16,6 +16,7 @@
 #import "JLMainViewController.h"
 #import "JL_RunSDK.h"
 #import "AboutViewController.h"
+#import "JLWindowHelper.h"
 
 @interface AutoSettingViewController ()<UITableViewDelegate,UITableViewDataSource>
 
@@ -65,6 +66,7 @@
     _logLab.numberOfLines = 0;
     [self.view addSubview:_logLab];
     [_logLab mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(8);
         } else {
@@ -95,6 +97,7 @@
         make.top.equalTo(_logLab.mas_bottom).offset(0);
         make.left.equalTo(self.view.mas_left).offset(0);
         make.right.equalTo(self.view.mas_right).offset(0);
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(0);
         } else {
@@ -104,7 +107,7 @@
     }];
     
     _testNumberView = [TestNumberView new];
-    UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+    UIWindow *windows = [JLWindowHelper currentWindow];
     [windows addSubview:_testNumberView];
     _testNumberView.hidden = YES;
     [_testNumberView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -161,6 +164,7 @@
                 cell.switchBtn.hidden = NO;
                 [cell.switchBtn setOn:[ToolsHelper isSupportPair]];
                 cell.saveKey = @"SupportPair";
+                cell.weakVc = self;
             }
             if(indexPath.row == 1){
                 cell.switchBtn.hidden = NO;
@@ -258,9 +262,9 @@
         UIAlertAction *cancel = [UIAlertAction actionWithTitle:@"Confirm" style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
             [ToolsHelper setAutoTestOta:NO];
             [[JLBleManager sharedInstance] disconnectBLE];
-            AppDelegate *delegate = [[UIApplication sharedApplication] delegate];
-            delegate.window.rootViewController = [JLMainViewController prepareViewControllers];
-            [delegate.window makeKeyAndVisible];
+            UIWindow *window = [JLWindowHelper currentWindow];
+            window.rootViewController = [JLMainViewController prepareViewControllers];
+            [window makeKeyAndVisible];
         }];
         [alert addAction:cancel];
         [self presentViewController:alert animated:true completion:nil];

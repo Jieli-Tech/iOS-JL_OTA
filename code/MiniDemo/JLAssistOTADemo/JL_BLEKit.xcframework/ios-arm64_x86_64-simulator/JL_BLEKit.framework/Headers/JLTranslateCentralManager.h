@@ -70,6 +70,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// 标记为主动断开从机（设为 YES 后，从机 BLE 断开不会触发自动重连）
 @property (nonatomic, assign) BOOL isIntentionallyDisconnecting;
 
+/// 是否正在自动重连从机
+/// 断开回调时上层可据此判断：YES 表示 SDK 正在尝试回连，NO 表示不会再有后续连接动作
+/// 自动重连在每个同声翻译会话内只执行一次，不会无限重试；重新进入模式（resetConfiguration）后配额重置
+@property (nonatomic, readonly) BOOL isReconnectingSlave;
+
 + (instancetype)sharedManager;
 
 /// 配置服务UUID（应与主设备一致，默认 AE00/AE01/AE02）

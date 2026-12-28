@@ -136,6 +136,20 @@ extern NSString *kJL_MANAGER_KEY_OBJECT;    //KEY --> 对象
                 Status:(JL_CMDStatus)st
                   Data:(NSData* __nullable)data;
 
+/**
+ 发送【回复包】（带结果码，适用于 0x32 AI 操作等带 result 字段的回复）
+ @param code    命令号
+ @param sn      序号
+ @param st      状态码
+ @param result  结果码
+ @param data    回复的命令内容
+ */
+-(void)cmdResponseCode:(uint8_t)code
+                  OpSN:(UInt8)sn
+                Status:(JL_CMDStatus)st
+                Result:(uint8_t)result
+                  Data:(NSData* __nullable)data;
+
 
 /// 发送【流数据包】
 /// @param data 流数据
@@ -149,8 +163,10 @@ extern NSString *kJL_MANAGER_KEY_OBJECT;    //KEY --> 对象
 -(void)managerPost:(NSString*)name Object:(id __nullable)obj;
 
 /**
-  获取当前命令序号
- */
+  获取并预留下一个命令序号（线程安全）
+  @discussion 适用于多线程并发组包发送命令：取号后将返回值作为该命令的序号，
+  再调用 xmCommandCode:needRep:data:，发送时不会重复递增。
+*/
 -(uint8_t)xmCommandSN;
 
 #pragma mark ---> 取出设备信息

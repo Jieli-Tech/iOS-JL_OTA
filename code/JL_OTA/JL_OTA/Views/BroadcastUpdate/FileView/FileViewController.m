@@ -12,6 +12,7 @@
 #import "PopoverView.h"
 #import "JLShareFileViewController.h"
 #import "TipsComputerView.h"
+#import "JLWindowHelper.h"
 
 @interface FileViewController ()<UITableViewDelegate,UITableViewDataSource>
 
@@ -84,7 +85,7 @@
 }
 
 -(void)addToWindows{
-    UIWindow *window = [[UIApplication sharedApplication] windows].firstObject;
+    UIWindow *window = [JLWindowHelper currentWindow];
     _transportComputerView = [TipsComputerView new];
     [window addSubview:_transportComputerView];
     [_transportComputerView mas_makeConstraints:^(MASConstraintMaker *make) {

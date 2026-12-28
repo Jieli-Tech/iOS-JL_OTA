@@ -31,6 +31,10 @@
 "dev_connected" = "已连接";
 "log_file_path" = "打印日志位置";
 "device_pair" = "设备认证";
+"device_pair_warning_on" = "设备认证用于 App 与设备之间的身份校验。\n\n开启后，App 会在连接时与设备进行哈希认证。请确认设备端固件已同期支持并在设备端开启该认证，否则连接后会认证失败、初始化不通过，设备将无法升级。";
+"device_pair_warning_off" = "设备认证用于 App 与设备之间的身份校验。\n\n关闭后，App 将不再与设备进行哈希认证。若设备端固件要求认证，连接后会初始化失败，设备将无法升级。";
+"device_init_failed" = "初始化失败";
+"device_init_failed_tips" = "设备蓝牙已连接，但初始化（设备认证）未通过，无法开始升级。\n\n请重新连接设备后重试；若仍失败，请到 设置 → Log 文件 查看日志确认原因。";
 "use_sdk_connect" = "使用SDK蓝牙连接";
 "auto_test_ota" = "自动化测试OTA";
 "test_number" = "测试次数";

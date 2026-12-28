@@ -148,6 +148,14 @@ typedef void(^JLStreamStopTransferBlock)(JL_CMDStatus status);
 /// - Returns: YES 成功入队，NO 失败
 - (BOOL)pushStreamData:(NSData *)streamData index:(uint8_t)index error:(NSError **)error;
 
+/// 推送一帧流媒体数据到设备端（指定外设与数据类型）。
+/// - Parameters:
+///   - streamData: 流媒体数据
+///   - index: 外设自增序号
+///   - dataType: 数据帧类型（0x01 仅头 / 0x02 仅裸数据 / 0x03 头+数据）
+///   - error: 错误信息
+- (BOOL)pushStreamData:(NSData *)streamData index:(uint8_t)index dataType:(uint8_t)dataType error:(NSError **)error;
+
 /// 设置指定外设的 JPEG 头数据（用于 JPEG 分帧发送优化）
 /// 设置后，第一帧会发送完整 JPEG（头+主体），后续帧只发送主体（跳过 header）
 /// 收到设备异常报告或停止推送后，会自动重置状态，下一帧会重新发送 header
@@ -156,6 +164,11 @@ typedef void(^JLStreamStopTransferBlock)(JL_CMDStatus status);
 ///   - headerData: JPEG 头数据（从 SOI 0xFFD8 到 SOS 0xFFDA 之间的数据，包含 SOS 段）
 ///   - index: 外设自增序号
 - (void)setJPEGHeaderData:(NSData *)headerData forIndex:(uint8_t)index;
+
+/// 丢弃指定外设的所有待发帧
+/// 用于异常后需要从新的关键帧重新开始的场景
+/// - Parameter index: 外设自增序号
+- (void)discardPendingFramesForIndex:(uint8_t)index;
 
 @end
 

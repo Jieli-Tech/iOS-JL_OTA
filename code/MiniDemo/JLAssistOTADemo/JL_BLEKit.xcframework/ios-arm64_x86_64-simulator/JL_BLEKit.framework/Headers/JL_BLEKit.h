@@ -65,6 +65,7 @@ FOUNDATION_EXPORT const unsigned char JL_BLEKitVersionString[];
 #import <JL_BLEKit/JLTranslateSetMode.h>
 #import <JL_BLEKit/JLTranslateDeviceInfo.h>
 #import <JL_BLEKit/JLTranslationManager.h>
+#import <JL_BLEKit/JLTranslateQueueStats.h>
 
 
 #import <JL_BLEKit/JL_SoundCardManager.h>

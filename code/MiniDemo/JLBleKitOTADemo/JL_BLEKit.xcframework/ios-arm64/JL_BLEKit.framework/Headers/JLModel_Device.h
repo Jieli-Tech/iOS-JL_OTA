@@ -325,6 +325,9 @@ typedef NS_ENUM(UInt8,JL_ReverberationType) {
 /// USB PID（当设备支持PC从机模式时，拓展区中包含此字段）
 @property (assign,nonatomic) uint16_t           usbPid;
 
+/// PC 从机模式 USB 在线状态
+@property (assign,nonatomic) BOOL               pcSlaveUSBOnline;
+
 ///uboot版本
 @property (copy,  nonatomic) NSString           *versionUBoot;
 

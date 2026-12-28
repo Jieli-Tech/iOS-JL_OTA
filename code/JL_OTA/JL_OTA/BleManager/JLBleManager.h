@@ -20,6 +20,7 @@ NS_ASSUME_NONNULL_BEGIN
 #pragma mark - BLE状态通知
 extern NSString *kFLT_BLE_FOUND;         //发现设备
 extern NSString *kFLT_BLE_PAIRED;        //已配对
+extern NSString *kFLT_BLE_PAIR_FAIL;     //配对/设备认证失败
 extern NSString *kFLT_BLE_CONNECTED;     //已连接
 extern NSString *kFLT_BLE_DISCONNECTED;  //断开连接
 

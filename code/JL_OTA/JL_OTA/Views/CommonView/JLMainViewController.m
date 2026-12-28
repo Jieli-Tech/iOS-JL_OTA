@@ -44,6 +44,7 @@
     }
     
     UITabBarController *tabBarVC  = [[UITabBarController alloc] init];
+    // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
     if (@available(iOS 13.0, *)) {
         UITabBarAppearance *appearance = [[UITabBarAppearance alloc] init];
         appearance.backgroundColor = [UIColor whiteColor];

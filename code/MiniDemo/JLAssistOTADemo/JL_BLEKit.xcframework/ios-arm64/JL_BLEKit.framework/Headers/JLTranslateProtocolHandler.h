@@ -29,7 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /// 同声翻译协议处理器
-/// 负责 0x8034 / 0x08 等 TWS 相关命令的打包与解析
+/// 负责 TWS 主从分离相关状态与音频数据的打包与解析
 @interface JLTranslateProtocolHandler : NSObject
 
 @property (nonatomic, weak) id<JLTranslateProtocolHandlerDelegate> delegate;

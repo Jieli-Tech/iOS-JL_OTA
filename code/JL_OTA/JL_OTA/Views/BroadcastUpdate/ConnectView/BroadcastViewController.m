@@ -15,6 +15,7 @@
 #import "JLMainViewController.h"
 #import "NSString+Size.h"
 #import "ToolsHelper.h"
+#import "JLWindowHelper.h"
 
 @interface BroadcastViewController ()<UITableViewDataSource,UITableViewDelegate>
 
@@ -55,6 +56,7 @@
     self.nameFitterView.backgroundColor = [UIColor whiteColor];
     [self.view addSubview:self.nameFitterView];
     [self.nameFitterView mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
         } else {
@@ -101,7 +103,7 @@
     
     _deviceListActive = [UIActivityIndicatorView new];
     [self.view addSubview:_deviceListActive];
-    _deviceListActive.activityIndicatorViewStyle = UIActivityIndicatorViewStyleGray;
+    _deviceListActive.activityIndicatorViewStyle = UIActivityIndicatorViewStyleMedium;
     [_deviceListActive startAnimating];
     [_deviceListActive mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(self.nameFitterView.mas_bottom).offset(10);
@@ -140,7 +142,7 @@
      self.showAnimation = NO;
      
      _fitView = [[FittingView alloc] initWithFrame:CGRectZero];
-     UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+     UIWindow *windows = [JLWindowHelper currentWindow];
      [windows addSubview:_fitView];
      [_fitView mas_makeConstraints:^(MASConstraintMaker *make) {
          make.top.equalTo(windows.mas_top).offset(0);
@@ -156,7 +158,7 @@
 }
 
 -(void)addToWindows{
-    UIWindow *window = [[UIApplication sharedApplication] windows].firstObject;
+    UIWindow *window = [JLWindowHelper currentWindow];
     self.popViewBg = [UIView new];
     self.popViewBg.backgroundColor = [UIColor clearColor];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapToDismissPop)];
@@ -256,9 +258,9 @@
             }break;
             case 1:{
                 [ToolsHelper setBroadcast:false];
-                AppDelegate *delegate = (AppDelegate *)[[UIApplication sharedApplication] delegate];
-                delegate.window.rootViewController = [JLMainViewController prepareViewControllers];
-                [delegate.window makeKeyAndVisible];
+                UIWindow *window = [JLWindowHelper currentWindow];
+                window.rootViewController = [JLMainViewController prepareViewControllers];
+                [window makeKeyAndVisible];
             }break;
             default:
                 break;

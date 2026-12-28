@@ -70,7 +70,7 @@
         }];
         
         
-        _activeView = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
+        _activeView = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
         [_activeView startAnimating];
         _activeView.hidden = YES;
         [self addSubview:_activeView];

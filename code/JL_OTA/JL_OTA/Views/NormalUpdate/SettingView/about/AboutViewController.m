@@ -66,7 +66,7 @@
     [aboutTableView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.equalTo(self.view);
         make.top.equalTo(versionLabel.mas_bottom).offset(36);
-        make.width.mas_equalTo([UIScreen mainScreen].bounds.size.width);
+        make.width.mas_equalTo(self.view.mas_width);
         make.height.mas_equalTo(96);
     }];
     
@@ -126,8 +126,8 @@
     cell.mFuncName.text = dataArray[indexPath.row];
     
     if (indexPath.row == dataArray.count - POSITION_SECOND) {
-        cell.separatorInset = UIEdgeInsetsMake(0,[UIScreen mainScreen].bounds.size.width, 0, 0);
-        cell.layoutMargins = UIEdgeInsetsMake(0, [UIScreen mainScreen].bounds.size.width, 0, 0);
+        cell.separatorInset = UIEdgeInsetsMake(0, CGRectGetWidth(cell.bounds), 0, 0);
+        cell.layoutMargins = UIEdgeInsetsMake(0, CGRectGetWidth(cell.bounds), 0, 0);
     }else{
         UIView *separatorView = [[UIView alloc] init];
         separatorView.frame = CGRectMake(20,49,aboutTableView.frame.size.width-20,1);

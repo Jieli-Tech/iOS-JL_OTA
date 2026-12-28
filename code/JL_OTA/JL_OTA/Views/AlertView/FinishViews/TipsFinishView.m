@@ -49,6 +49,7 @@
             make.height.offset(196);
             make.left.equalTo(self.mas_left).offset(12);
             make.right.equalTo(self.mas_right).offset(-12);
+            // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
             if (@available(iOS 11.0, *)) {
                 make.bottom.equalTo(self.mas_safeAreaLayoutGuideBottom).offset(-10);
             } else {
@@ -66,6 +67,7 @@
             make.height.offset(254);
             make.left.equalTo(self.mas_left).offset(12);
             make.right.equalTo(self.mas_right).offset(-12);
+            // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
             if (@available(iOS 11.0, *)) {
                 make.bottom.equalTo(self.mas_safeAreaLayoutGuideBottom).offset(-10);
             } else {

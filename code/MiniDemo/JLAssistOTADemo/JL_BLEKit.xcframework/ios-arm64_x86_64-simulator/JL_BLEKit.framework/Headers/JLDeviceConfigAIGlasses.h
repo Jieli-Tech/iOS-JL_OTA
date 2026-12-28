@@ -11,6 +11,29 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+//MARK: - TWS 功能
+/// 智能眼镜 TWS 功能配置
+@interface JLGlassesTwsFunc : NSObject
+
+/// 原始配置值
+@property (nonatomic, assign) uint8_t cfgValue;
+
+/// 是否支持 TWS 设备功能(前置条件)
+/// 包含设备名称、弹窗快连、按键设置、灯效设置、工作模式等功能
+@property (nonatomic, assign) BOOL supported;
+
+/// 是否支持修改设备名
+/// 不能单独开启，需要 supported 为 YES 才生效
+@property (nonatomic, assign) BOOL supportRename;
+
+/// 是否支持恢复出厂设置
+/// 不能单独开启，需要 supported 为 YES 才生效
+@property (nonatomic, assign) BOOL supportFactoryReset;
+
+-(instancetype)initWithData:(NSData *)data;
+
+@end
+
 //MARK: - 芯片信息 
 /// 智能眼镜芯片信息
 @interface JLGlassesChipInfo : NSObject
@@ -205,6 +228,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 智能眼镜配置信息数据结构 
 @interface JLDeviceConfigAIGlasses : JLDeviceConfigBasic
 
+/// TWS 功能
+@property (nonatomic, strong, nullable) JLGlassesTwsFunc *twsFunc;
+
 /// 翻译功能 
 @property (nonatomic, strong, nullable) JLGlassesTranslationFunc *translationFunc;
 
@@ -225,6 +251,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// AI 功能
 @property (nonatomic, strong, nullable) JLGlassesAIFunc *aiFunc;
+
+/// 灯光效果
+@property (nonatomic, strong, nullable) JLDeviceConfigLightFunc *lightFunc;
 
 @end
 

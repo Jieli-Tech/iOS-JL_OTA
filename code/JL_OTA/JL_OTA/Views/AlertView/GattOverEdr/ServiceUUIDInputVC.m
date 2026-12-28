@@ -41,6 +41,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
     if (@available(iOS 13.0, *)) {
         self.view.backgroundColor = [UIColor systemBackgroundColor];
     } else {
@@ -49,6 +50,7 @@
     }
     self.title = kJL_TXT("gatt_uuid_title");
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:kJL_TXT("cancel") style:UIBarButtonItemStylePlain target:self action:@selector(cancelTapped)];
+    // TODO(iOS27): 垂直条形态下纯文字按钮可能被转为溢出菜单，后续按设计稿补充按钮图标
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:kJL_TXT("save") style:UIBarButtonItemStyleDone target:self action:@selector(saveTapped)];
 
     [self configureUI];
@@ -64,6 +66,7 @@
     self.textView = [[UITextView alloc] initWithFrame:CGRectZero];
     self.textView.delegate = self;
     self.textView.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
     if (@available(iOS 13.0, *)) {
         self.textView.backgroundColor = [UIColor secondarySystemBackgroundColor];
     } else {
@@ -76,6 +79,7 @@
 
     self.placeholderLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     self.placeholderLabel.text = kJL_TXT("gatt_uuid_placeholder");
+    // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
     if (@available(iOS 13.0, *)) {
         self.placeholderLabel.textColor = [UIColor secondaryLabelColor];
     } else {
@@ -86,6 +90,7 @@
 
     self.tipsLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     self.tipsLabel.text = kJL_TXT("gatt_uuid_tips");
+    // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
     if (@available(iOS 13.0, *)) {
         self.tipsLabel.textColor = [UIColor secondaryLabelColor];
     } else {
@@ -100,6 +105,7 @@
     [self.view addSubview:self.tipsLabel];
 
     [self.textView mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(20.0);
             make.left.equalTo(self.view.mas_safeAreaLayoutGuideLeft).offset(16.0);

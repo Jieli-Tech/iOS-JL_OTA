@@ -8,14 +8,33 @@
 
 #import "JLBleHandler.h"
 #import "ToolsHelper.h"
+#import "SDKBleHelper.h"
 
 NSString *kFLT_BLE_OTA_CALLBACK = @"kFLT_BLE_OTA_CALLBACK";     //BLE断开连接
 
+NSString *JL_BLE_LINK_STATE_CHANGE = @"JL_BLE_LINK_STATE_CHANGE";   //链路状态变化
+
+NSString *JL_BLE_DEVICE_INFO_START  = @"JL_BLE_DEVICE_INFO_START";  //设备初始化（cmdTargetFeature）开始
+NSString *JL_BLE_DEVICE_INFO_RESULT = @"JL_BLE_DEVICE_INFO_RESULT"; //设备初始化结果
+
+/// cmdTargetFeature 未回调时判定初始化失败的等待时间（秒）
+static NSTimeInterval const kJLDeviceInfoTimeout = 5.0;
+
+/*--- JL_BLEKit 未在公有头文件中导出以下常量，但符号已随框架导出，
+      这里直接声明以监听设备认证结果（JL_ENTITY_KEY_CODE 为通知 userInfo 的键） ---*/
+extern NSString *kJL_ENTITY_PAIR_FAIL;
+extern NSString *kJL_ENTITY_ERROR;
+extern NSString *kJL_ENTITY_KEY_CODE;
+
+/// 与 JL_BLEKit 内部 kJL_OP_CODE_PAIR 一致：认证阶段超过连接超时时间
+static NSInteger const kJLEntityErrorCodePair = 4009;
 
 @interface JLBleHandler()<JLBleManagerOtaDelegate,JL_RunSDKOtaDelegate>{
-    
+
     JL_BLEMultiple  *sdkManager;
     JLBleManager    *userManager;
+    BOOL            bleInitFailed;
+    NSTimer         *deviceInfoTimer;
 }
 @end
 
@@ -41,8 +60,104 @@ NSString *kFLT_BLE_OTA_CALLBACK = @"kFLT_BLE_OTA_CALLBACK";     //BLE断开连�
         
         userManager = [JLBleManager sharedInstance];
         [userManager addDelegate:self];
+
+        /*--- 设备认证 / 初始化结果监听：链路连上但认证失败时供升级页提示 ---*/
+        bleInitFailed = NO;
+        NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+        [center addObserver:self selector:@selector(noteBleLinkState:) name:kJL_BLE_M_ENTITY_CONNECTED object:nil];
+        [center addObserver:self selector:@selector(noteBleLinkState:) name:kJL_ENTITY_PAIR_FAIL object:nil];
+        [center addObserver:self selector:@selector(noteBleLinkState:) name:kJL_ENTITY_ERROR object:nil];
+        [center addObserver:self selector:@selector(noteBleLinkState:) name:kFLT_BLE_PAIRED object:nil];
+        [center addObserver:self selector:@selector(noteBleLinkState:) name:kFLT_BLE_PAIR_FAIL object:nil];
+        [center addObserver:self selector:@selector(noteBleDisconnected:) name:kJL_BLE_M_ENTITY_DISCONNECTED object:nil];
+        [center addObserver:self selector:@selector(noteBleDisconnected:) name:kFLT_BLE_DISCONNECTED object:nil];
+        /*--- 设备初始化（cmdTargetFeature）结果监听 ---*/
+        [center addObserver:self selector:@selector(noteDeviceInfoStart:) name:JL_BLE_DEVICE_INFO_START object:nil];
+        [center addObserver:self selector:@selector(noteDeviceInfoResult:) name:JL_BLE_DEVICE_INFO_RESULT object:nil];
     }
     return self;
+}
+
+#pragma mark - 设备认证 / 初始化状态
+
+-(void)noteBleLinkState:(NSNotification *)note{
+    NSString *name = note.name;
+    if ([name isEqualToString:kJL_BLE_M_ENTITY_CONNECTED] || [name isEqualToString:kFLT_BLE_PAIRED]) {
+        /*--- 认证通过、连接就绪 ---*/
+        [self clearInitFailed];
+    } else if ([name isEqualToString:kJL_ENTITY_PAIR_FAIL] || [name isEqualToString:kFLT_BLE_PAIR_FAIL]) {
+        /*--- 认证交互失败（含 JLHashHandler 超时返回失败） ---*/
+        [self markInitFailedWithReason:@"设备认证失败"];
+    } else if ([name isEqualToString:kJL_ENTITY_ERROR]) {
+        /*--- 链路已连上，但认证阶段超过连接超时时间被主动断开 ---*/
+        NSDictionary *dic = note.object;
+        NSInteger code = [dic[kJL_ENTITY_KEY_CODE] integerValue];
+        if (code == kJLEntityErrorCodePair) {
+            [self markInitFailedWithReason:@"设备认证超时"];
+        }
+    }
+}
+
+-(void)noteBleDisconnected:(NSNotification *)note{
+    /*--- 链路已断开，本次初始化不再做超时判定 ---*/
+    [self stopDeviceInfoTimer];
+}
+
+#pragma mark - 设备初始化（cmdTargetFeature）
+
+-(void)noteDeviceInfoStart:(NSNotification *)note{
+    [self stopDeviceInfoTimer];
+    deviceInfoTimer = [NSTimer scheduledTimerWithTimeInterval:kJLDeviceInfoTimeout
+                                                       target:self
+                                                     selector:@selector(deviceInfoTimeoutAction)
+                                                     userInfo:nil
+                                                      repeats:NO];
+}
+
+/// 设备初始化结果：cmdTargetFeature 有回调即视为初始化成功，失败或无回调（超时）视为初始化失败
+-(void)noteDeviceInfoResult:(NSNotification *)note{
+    [self stopDeviceInfoTimer];
+    if ([note.object boolValue]) {
+        [self clearInitFailed];
+    } else {
+        [self markInitFailedWithReason:@"设备信息获取失败"];
+    }
+}
+
+-(void)deviceInfoTimeoutAction{
+    deviceInfoTimer = nil;
+    [self markInitFailedWithReason:@"cmdTargetFeature 无回调，初始化超时"];
+}
+
+-(void)stopDeviceInfoTimer{
+    if (deviceInfoTimer) {
+        [deviceInfoTimer invalidate];
+        deviceInfoTimer = nil;
+    }
+}
+
+-(void)markInitFailedWithReason:(NSString *)reason{
+    if (bleInitFailed) return;
+    bleInitFailed = YES;
+    kJLLog(JLLOG_WARN, @"%@，升级页标记为初始化失败，请检查日志", reason);
+    [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_LINK_STATE_CHANGE object:nil];
+}
+
+-(void)clearInitFailed{
+    if (!bleInitFailed) return;
+    bleInitFailed = NO;
+    [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_LINK_STATE_CHANGE object:nil];
+}
+
+-(BOOL)handleBleInitFailed{
+    return bleInitFailed;
+}
+
+-(void)handleResetBleInitFailed{
+    [self stopDeviceInfoTimer];
+    if (!bleInitFailed) return;
+    bleInitFailed = NO;
+    [[NSNotificationCenter defaultCenter] postNotificationName:JL_BLE_LINK_STATE_CHANGE object:nil];
 }
 
 
@@ -99,6 +214,8 @@ NSString *kFLT_BLE_OTA_CALLBACK = @"kFLT_BLE_OTA_CALLBACK";     //BLE断开连�
 -(void)handleScanDevice{
     if([ToolsHelper isConnectBySDK]){
         [sdkManager scanStart];
+        /*--- 系统已连接设备兼容：SDK 扫描开始后主动上抛一次系统已连设备（兼容不广播场景） ---*/
+        [SDKBleHelper notifyConnectedPeripherals];
     }else{
         [userManager startScanBLE];
     }
@@ -124,6 +241,7 @@ NSString *kFLT_BLE_OTA_CALLBACK = @"kFLT_BLE_OTA_CALLBACK";     //BLE断开连�
 }
 
 -(void)handleReconnectByMac{
+    [self handleResetBleInitFailed];
     if([ToolsHelper isConnectBySDK]){
         kJLLog(JLLOG_DEBUG, @"---> OTA SDK 正在通过Mac Addr方式回连设备... %@", [JL_RunSDK sharedInstance].mBleEntityM.mBleAddr);
         [sdkManager scanStart];
@@ -136,6 +254,7 @@ NSString *kFLT_BLE_OTA_CALLBACK = @"kFLT_BLE_OTA_CALLBACK";     //BLE断开连�
 }
 
 -(void)handleReconnectByUUID{
+    [self handleResetBleInitFailed];
     if([ToolsHelper isConnectBySDK]){
         sdkManager.BLE_PAIR_ENABLE = [ToolsHelper isSupportPair];
         kJLLog(JLLOG_DEBUG, @"---> OTA SDK 正在回连设备... %@,%@", [JL_RunSDK sharedInstance].mBleEntityM.mItem, [JL_RunSDK sharedInstance].lastUUID);
@@ -149,6 +268,7 @@ NSString *kFLT_BLE_OTA_CALLBACK = @"kFLT_BLE_OTA_CALLBACK";     //BLE断开连�
 }
 
 -(void)handleConnectWithUUID:(NSString *)uuid{
+    [self handleResetBleInitFailed];
     if([ToolsHelper isConnectBySDK]){
         [[JL_RunSDK sharedInstance] startLoopConnect:uuid];
     }else{

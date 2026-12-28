@@ -9,6 +9,7 @@
 #import "JLShareLogViewController.h"
 #import "TipsDeleteView.h"
 #import "JLShareDetailViewController.h"
+#import "JLWindowHelper.h"
 
 @interface JLShareLogViewController ()<UITableViewDelegate,UITableViewDataSource>
 
@@ -65,6 +66,7 @@ static NSString *logIdentify = @"log_cell_Identify";
     [self.view addSubview:_contentTable];
     
     [_contentTable mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(10);
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-10);
@@ -78,7 +80,7 @@ static NSString *logIdentify = @"log_cell_Identify";
     }];
     
     
-    UIWindow *windows = [[UIApplication sharedApplication] keyWindow];
+    UIWindow *windows = [JLWindowHelper currentWindow];
     _deleteView = [TipsDeleteView new];
     [windows addSubview:_deleteView];
     [_deleteView mas_makeConstraints:^(MASConstraintMaker *make) {

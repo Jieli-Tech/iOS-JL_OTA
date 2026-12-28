@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 资源信息模型 
 @interface JLAVCaptureModel : NSObject
-/// 触发操作码 (0x01=拍照, 0x13=录像开始)
+/// 触发操作（拍照 / 录像 / 录音文件）
 @property(nonatomic,assign)uint8_t  operation;
 /// 会话ID
 @property(nonatomic,assign)uint8_t  sessionId;

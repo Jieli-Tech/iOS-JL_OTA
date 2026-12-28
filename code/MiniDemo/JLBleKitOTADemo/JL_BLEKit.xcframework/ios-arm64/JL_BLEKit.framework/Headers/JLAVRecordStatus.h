@@ -28,6 +28,8 @@ typedef NS_ENUM(UInt8, JLAVRecordStopReason) {
 @property(nonatomic,assign)uint8_t               sessionId;
 @property(nonatomic,assign)JLAVRecordStatusState  state;
 @property(nonatomic,assign)uint32_t               duration; // 秒
+/// 停止原因（设备主动停止时有效，默认主动停止）
+@property(nonatomic,assign)JLAVRecordStopReason   stopReason;
 
 +(instancetype)parseFromData:(NSData *)data;
 @end

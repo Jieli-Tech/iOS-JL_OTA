@@ -76,6 +76,7 @@ static NSString *reusreIdentifier = @"UITableViewCellStyleDefault";
     }
     [self addSubview:_listTable];
     [_listTable mas_makeConstraints:^(MASConstraintMaker *make) {
+        // TODO(iOS27): 可考虑移除 iOS 15 以下兼容分支
         if (@available(iOS 11.0, *)) {
             make.top.equalTo(self.mas_safeAreaLayoutGuideTop).offset(6);
         } else {

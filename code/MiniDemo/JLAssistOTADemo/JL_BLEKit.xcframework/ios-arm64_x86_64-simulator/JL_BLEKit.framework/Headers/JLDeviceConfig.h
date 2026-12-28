@@ -10,6 +10,7 @@
 #import <JL_BLEKit/JL_TypeEnum.h>
 
 @class JL_ManagerM;
+@class JLDeviceConfigBasic;
 @class JLDeviceConfigModel;
 @class JLDeviceConfigTws;
 @class JLDeviceConfigDongle;
@@ -26,6 +27,24 @@ typedef void(^JLConfigAuracastRsp)(JL_CMDStatus status, uint8_t sn, JLDeviceConf
 typedef void (^JLConfigSoundBoxRsp)(JL_CMDStatus status, uint8_t sn, JLDeviceConfigSoundBox* __nullable config);
 
 typedef void (^JLConfigAIGlassesRsp)(JL_CMDStatus status, uint8_t sn, JLDeviceConfigAIGlasses* __nullable config);
+
+typedef void (^JLConfigBasicRsp)(JL_CMDStatus status, uint8_t sn, JLDeviceConfigBasic* __nullable config);
+
+
+/// 设备配置类型（与 JLDeviceConfigBasic.deviceType 取值一致）
+typedef NS_ENUM(uint8_t, JLDeviceConfigType) {
+    /// 手表
+    JLDeviceConfigTypeWatch = 0,
+    /// TWS 耳机
+    JLDeviceConfigTypeTws = 1,
+    /// SoundBox
+    JLDeviceConfigTypeSoundBox = 2,
+    /// Dongle
+    JLDeviceConfigTypeDongle = 3,
+    /// 智能眼镜
+    JLDeviceConfigTypeAIGlasses = 4,
+};
+
 
 
 /// 固件设置配置回调协议
@@ -64,6 +83,11 @@ typedef void (^JLConfigAIGlassesRsp)(JL_CMDStatus status, uint8_t sn, JLDeviceCo
 
 /// 获取设备配置信息
 -(void)deviceConfigGet:(JL_ManagerM *)manager;
+
+/// 获取设备配置信息（自动识别设备类型）
+/// @param manager 设备管理器
+/// @param result 回调设备配置模型（TWS / 智能眼镜等）
+-(void)deviceConfigGet:(JL_ManagerM *)manager result:(JLConfigBasicRsp)result;
 
 
 /// 手表查询设备当前固件配置内容
@@ -118,6 +142,20 @@ typedef void (^JLConfigAIGlassesRsp)(JL_CMDStatus status, uint8_t sn, JLDeviceCo
 /// 智能眼镜多设备管理时，可通过对应的设备 UUID 获取相关的设备配置信息
 /// - Parameter uuidStr: 设备 uuid
 -(JLDeviceConfigAIGlasses *_Nullable)deviceGetAIGlassesConfigWithUUID:(NSString *)uuidStr;
+
+
+/// 指定设备、指定类型是否已成功获取到真实配置
+/// 用于区分“真实配置”与“占位空对象/默认兜底”
+/// - Parameters:
+///   - uuidStr: 设备 uuid
+///   - type: 设备配置类型
+-(BOOL)deviceHasConfigWithUUID:(NSString *)uuidStr type:(JLDeviceConfigType)type;
+
+/// 按设备类型获取已缓存的真实配置；未获取到返回 nil（不做默认兜底）
+/// - Parameters:
+///   - uuidStr: 设备 uuid
+///   - type: 设备配置类型
+-(JLDeviceConfigBasic *_Nullable)deviceGetConfigWithUUID:(NSString *)uuidStr type:(JLDeviceConfigType)type;
 
 
 /// 私有测试接口请勿使用

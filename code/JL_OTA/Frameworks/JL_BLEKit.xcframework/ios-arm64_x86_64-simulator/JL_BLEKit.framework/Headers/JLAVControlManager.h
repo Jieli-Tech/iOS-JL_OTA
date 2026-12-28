@@ -52,12 +52,28 @@ NS_ASSUME_NONNULL_BEGIN
 /// @param status 状态信息，包含 sessionId、录像状态、已录制时长
 -(void)avControlManager:(JLAVControlManager *)mgr videoRecordStatusChanged:(JLAVRecordStatus *)status;
 
+/// 设备请求停止录像
+/// @param mgr       管理器实例
+/// @param sessionId 会话 ID
+/// @param reason    停止原因
+-(void)avControlManager:(JLAVControlManager *)mgr
+ didReceiveVideoRecordStopRequest:(uint8_t)sessionId
+                          reason:(JLAVRecordStopReason)reason;
+
 #pragma mark - 录音
 
 /// 录音状态变化通知（开始 / 停止）
 /// @param mgr    管理器实例
 /// @param status 状态信息，包含 sessionId、录音状态、已录制时长
 -(void)avControlManager:(JLAVControlManager *)mgr audioRecordStatusChanged:(JLAVRecordStatus *)status;
+
+/// 设备请求停止录音
+/// @param mgr       管理器实例
+/// @param sessionId 会话 ID
+/// @param reason    停止原因
+-(void)avControlManager:(JLAVControlManager *)mgr
+ didReceiveAudioRecordStopRequest:(uint8_t)sessionId
+                          reason:(JLAVRecordStopReason)reason;
 
 #pragma mark - 大文件传输
 
@@ -89,14 +105,25 @@ NS_ASSUME_NONNULL_BEGIN
 /// @endcode
 @interface JLAVControlManager : NSObject
 
-/// 回调代理
+/// 回调代理（单播，保留兼容旧用法；多页面订阅请使用 addDelegate: / removeDelegate:）
 @property(nonatomic,weak)id<JLAVControlProtocol> delegate;
+
+/// 添加订阅者（可添加多个，弱引用，任一对象释放后自动移除）
+-(void)addDelegate:(id<JLAVControlProtocol>)delegate;
+
+/// 移除订阅者
+-(void)removeDelegate:(id<JLAVControlProtocol>)delegate;
 
 #pragma mark - 初始化
 
 /// 初始化并绑定设备管理器
 /// @param manager 设备的管理器实例（JL_ManagerM），创建后不可更换；如需切换设备需重新创建 JLAVControlManager
 -(instancetype)initWithManager:(JL_ManagerM *)manager;
+
+/// 获取与设备管理器绑定的共享实例：同一 JL_ManagerM 始终返回同一对象，
+/// 多页面共用可避免重复处理设备通知。设备释放后共享实例自动失效。
+/// @param manager 设备的管理器实例（JL_ManagerM）
++(instancetype)sharedManagerWithManager:(JL_ManagerM *)manager;
 
 #pragma mark - 拍照
 

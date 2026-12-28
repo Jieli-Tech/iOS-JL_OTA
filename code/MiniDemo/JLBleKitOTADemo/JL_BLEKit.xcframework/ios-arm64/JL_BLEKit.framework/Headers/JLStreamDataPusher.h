@@ -57,6 +57,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// 对于 JPEG 数据，会重置对应外设的 headerSent 状态，下一帧会重新发送 header
 - (void)handleErrorReport:(JLStreamErrorReportModel *)report;
 
+/// 丢弃指定外设的所有待发帧
+/// 用于异常后需要从新的关键帧重新开始的场景
+- (void)discardPendingFramesForIndex:(uint8_t)index;
+
 /// 停止推送并清理状态
 - (void)stop;
 

@@ -6,8 +6,8 @@
 
 **Jieli Bluetooth OTA Upgrade SDK (iOS) - OTA Upgrade Development Platform for Jieli Bluetooth Devices**
 
-![iOS](https://img.shields.io/badge/iOS-12.0+-blue.svg)
-![Xcode](https://img.shields.io/badge/Xcode-14.0+-orange.svg)
+![iOS](https://img.shields.io/badge/iOS-15.0+-blue.svg)
+![Xcode](https://img.shields.io/badge/Xcode-27.0+-orange.svg)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
 
 [中文](./README.md) · [English](./README_EN.md) · [Documentation](https://doc.zh-jieli.com/Apps/iOS/ota/zh-cn/master/index.html) · [SDK Version History](#8-version-history) · [Report Issue](https://github.com/Jieli-Tech/iOS-JL_OTA/issues)
@@ -58,8 +58,8 @@ This repository contains the complete SDK framework library (XCFramework format)
 
 | Category | Requirement | Description |
 |----------|-------------|-------------|
-| **iOS System** | iOS 12.0+ | BLE functionality required |
-| **Xcode Version** | 14.0+ | Latest version recommended |
+| **iOS System** | iOS 15.0+ | BLE functionality required |
+| **Xcode Version** | 27.0+ | Latest version recommended |
 | **Hardware Requirement** | Firmware supporting RCSP protocol | AC695X, AC697X, AC695X and other SDKs |
 | **Language Support** | Objective-C / Swift | Complete API support provided |
 
@@ -120,13 +120,14 @@ iOS-JL_OTA/
 │       ├── SDKBleManager/          #   JL_BLEKit Bluetooth connection implementation
 │       └── Views/                  #   UI views
 ├── libs/                           # Core SDK libraries (XCFramework format)
-│   ├── JL_OTALib.xcframework       #   OTA upgrade business library
-│   ├── JL_AdvParse.xcframework     #   Advertisement parsing library
-│   ├── JL_HashPair.xcframework     #   Device authentication library
-│   ├── JL_BLEKit.xcframework       #   Bluetooth connection core library (optional)
-│   └── JLLogHelper.xcframework     #   Log helper library
-└── docs/                           # Documentation resources
-    └── html/                       #   HTML format documentation
+│   └── Release2.6.0/               #   Latest SDK libraries
+│       ├── JL_OTALib.xcframework   #   OTA upgrade business library
+│       ├── JL_AdvParse.xcframework #   Advertisement parsing library
+│       ├── JL_HashPair.xcframework #   Device authentication library
+│       ├── JL_BLEKit.xcframework   #   Bluetooth connection core library (optional)
+│       └── JLLogHelper.xcframework #   Log helper library
+└── doc/                            # Documentation resources
+    └── Release_V2.6.0/             #   Latest version documentation
 ```
 
 ### 4.1 Key Directory Description
@@ -136,7 +137,7 @@ iOS-JL_OTA/
 | `code/MiniDemo/` | **Mini Samples**: Independent sample projects for three connection methods |
 | `code/JL_OTA/` | **Complete Sample**: OTA application with full UI and Bluetooth management |
 | `libs/` | **Core SDK**: OTA upgrade libraries in XCFramework format |
-| `docs/` | **Development Documentation**: HTML documents, API descriptions |
+| `doc/` | **Development Documentation**: HTML documents, API descriptions |
 
 ---
 
@@ -225,6 +226,7 @@ JLLogManager.logSomething("abcd")
 
 | Version | Release Date | Major Updates |
 |---------|--------------|---------------|
+| **v2.6.0** | 2026/11/12 | 1. Fixed CRC verification misjudgment caused by verification state persisting across sessions<br/>2. Added OTA transmission channel type configuration interface, adapting to special scenarios such as AC693x<br/>3. Supported OTA over HID channel (updated parameter types for HID upgrade commands)<br/>4. Added GATT Over BR/EDR connection method switch interface (JLConnectWaySwitcher)<br/>5. Fixed potential crashes caused by missing type validation in advertisement parsing and device model class methods |
 | **v2.5.0** | 2026/02/04 | 1. Added GATT Over BR/EDR device OTA upgrade support<br/>2. Fixed OTA reconnection timeout issue |
 | **v2.4.0** | 2025/10/13 | 1. OTA timeout handling logic optimization<br/>2. Added duplicate sequence number error handling<br/>3. Added special space reuse upgrade support<br/>4. Added single backup SDK internal auto-reconnect interface |
 | **v2.3.1** | 2024/12/12 | 1. Separated log printing library as independent module<br/>2. Added timeout detection for all commands<br/>3. Added OTA upgrade error callback<br/>4. Added OTA object management fault tolerance |
@@ -235,6 +237,7 @@ JLLogManager.logSomething("abcd")
 
 | Version | Release Date | Major Updates |
 |---------|--------------|---------------|
+| **v3.5.3** | 2026/11/12 | 1. Adapted to new SDK 2.6.0<br/>2. Adapted to iOS 27 / Xcode 27: added SceneDelegate and JLWindowHelper (multi-scene window retrieval), raised minimum supported version to iOS 15.0<br/>3. Removed DFUnits dependency, replaced with self-developed JLHUD / JLFileTool / JLLanguageManager utility classes<br/>4. Added system-connected device compatibility: retrieves system-connected devices by AE00 service UUID and pins them to the top (JLBleManager / JLBleAssistManager / SDKBleHelper)<br/>5. Optimized Bluetooth scan logs: advertisement packets and TX/RX data are printed completely as hex strings<br/>6. Added release.sh / release_pipeline.py automated release pipeline (generates Release/Code, Release/Libs, Release/Docs, supports --github-beta)<br/>7. Fixed layout issue on GATT Over EDR service UUID input page and added default UUID<br/>8. Fixed settings page unable to scroll on small-screen devices |
 | **v3.5.2** | 2026/02/04 | Fixed known issues; using new SDK v2.5.0 |
 | **v3.5.1** | 2025/10/13 | Fixed known issues; using new SDK v2.4.0 |
 | **v3.5.0** | 2024/12/13 | Adapted to new SDK 2.3.1 |
